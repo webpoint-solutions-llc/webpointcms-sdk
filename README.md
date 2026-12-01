@@ -15,7 +15,7 @@ looks. To draw sections and rich text, use `@webpointcms/react`, `vue` or
 
 Responses are the API's JSON exactly as sent, so the API docs apply as written.
 No dependencies; standard `fetch`, `Request`, `Response` and Web Crypto, so it
-runs in Node 20+, edge runtimes, Deno and Bun.
+runs in Node 22+, edge runtimes, Deno and Bun.
 
 ## Install
 
@@ -31,7 +31,7 @@ Once it's published to npm: `npm install @webpointcms/client`.
 
 - **WebpointCMS** with site-wide preview: `dev` from PR #31 (`1178cf8`) onwards. The CMS server
   needs `PREVIEW_SESSIONS_ENABLED=true` for "Preview site".
-- **Node 20+**, or any runtime with `fetch` and Web Crypto (edge runtimes, Deno, Bun).
+- **Node 22+**, or any runtime with `fetch` and Web Crypto (edge runtimes, Deno, Bun).
 - A **Read only** API key for the project and environment the site shows.
 
 ## Setup

@@ -9,8 +9,13 @@ All notable changes to `@webpointcms/client`. The format follows
 ### Added
 
 - CommonJS build next to ESM, with types and source maps for both.
-- CI: lint and format, types, unit tests on Node 20, 22 and 24, and the build.
+- CI: lint and format, types, unit tests on Node 22 and 24, and the build.
 - `examples/nextjs`: the site the package was tested with in a browser.
+
+### Changed
+
+- Requires Node 22 or later. Node 20 reached end of life in April 2026, and the
+  build tools no longer run on it.
 
 ## 0.2.0 - 2026-12-01
 
