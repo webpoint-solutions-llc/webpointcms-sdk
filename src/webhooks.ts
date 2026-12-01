@@ -62,7 +62,10 @@ export interface WebhookHandlerOptions {
 }
 
 const json = (status: number, body: unknown) =>
-	new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+	new Response(JSON.stringify(body), {
+		status,
+		headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+	});
 
 /**
  * A complete webhook route: checks the signature, then calls `onEvent`.

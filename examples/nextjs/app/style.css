@@ -1,0 +1,57 @@
+body {
+	font-family: system-ui, sans-serif;
+	margin: 0;
+	color: #1d2433;
+}
+nav {
+	display: flex;
+	gap: 16px;
+	padding: 12px 32px;
+	border-bottom: 1px solid #e5e7eb;
+}
+main {
+	padding: 24px 32px;
+	max-width: 860px;
+}
+.preview-bar {
+	background: #fde68a;
+	padding: 8px 32px;
+	font-weight: 600;
+}
+.preview-bar.ended {
+	background: #fecaca;
+}
+.hero {
+	background: #eef2ff;
+	padding: 32px;
+	border-radius: 12px;
+}
+.buttons {
+	display: flex;
+	gap: 12px;
+	margin-top: 12px;
+}
+.button {
+	background: #1f5eff;
+	color: #fff;
+	padding: 8px 14px;
+	border-radius: 8px;
+	text-decoration: none;
+}
+.button.disabled {
+	background: #9ca3af;
+}
+.faq details {
+	border-bottom: 1px solid #e5e7eb;
+	padding: 8px 0;
+}
+.cta {
+	background: #111827;
+	color: #fff;
+	padding: 24px;
+	border-radius: 12px;
+	margin-top: 24px;
+}
+.unknown {
+	color: #b91c1c;
+}

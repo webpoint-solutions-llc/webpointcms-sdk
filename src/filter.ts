@@ -1,11 +1,9 @@
 /** A value the delivery API can compare against. Dates are sent as ISO strings. */
 export type FilterValue = string | number | boolean | Date;
 
-const format = (value: FilterValue) =>
-	value instanceof Date ? value.toISOString() : String(value);
+const format = (value: FilterValue) => (value instanceof Date ? value.toISOString() : String(value));
 
-const clause = (op: string) => (field: string, value: FilterValue) =>
-	`${field}:${op}:${format(value)}`;
+const clause = (op: string) => (field: string, value: FilterValue) => `${field}:${op}:${format(value)}`;
 
 /**
  * Builds `filter` clauses for list calls:
@@ -30,6 +28,5 @@ export const filter = {
 	/** A list field (e.g. `tags: [String]` or a list of links) contains this whole value. */
 	has: clause("has"),
 	/** The field equals any of these values. */
-	in: (field: string, values: readonly FilterValue[]) =>
-		`${field}:in:${values.map(format).join(",")}`,
+	in: (field: string, values: readonly FilterValue[]) => `${field}:in:${values.map(format).join(",")}`,
 };

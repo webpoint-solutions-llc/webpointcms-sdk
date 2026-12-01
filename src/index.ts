@@ -32,7 +32,7 @@ export type * from "./types.js";
 export {
 	handleWebhook,
 	SIGNATURE_HEADER,
-	verifyWebhookSignature,
 	type VerifyOptions,
+	verifyWebhookSignature,
 	type WebhookHandlerOptions,
 } from "./webhooks.js";

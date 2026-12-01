@@ -42,11 +42,11 @@ import { createClient } from "@webpointcms/client";
 import type { Schemas } from "./cms-types";
 
 export const cms = createClient<Schemas>({
-  endpoint: process.env.CMS_URL!,     // https://cms.example.com
-  apiKey: process.env.CMS_READ_KEY!,  // a Read only key: it picks the project and environment
-  // Next.js 15+ doesn't cache fetch by default: cache published reads and tag them,
-  // so the publish webhook (section 3) can refresh them. Preview reads skip this cache.
-  fetchOptions: { cache: "force-cache", next: { tags: ["webpointcms"] } },
+	endpoint: process.env.CMS_URL!, // https://cms.example.com
+	apiKey: process.env.CMS_READ_KEY!, // a Read only key: it picks the project and environment
+	// Next.js 15+ doesn't cache fetch by default: cache published reads and tag them,
+	// so the publish webhook (section 3) can refresh them. Preview reads skip this cache.
+	fetchOptions: { cache: "force-cache", next: { tags: ["webpointcms"] } },
 });
 
 export const previewSecret = process.env.WPCMS_PREVIEW_SECRET!; // 32+ random characters
@@ -81,7 +81,7 @@ export const GET = (request: Request) => handlePreviewEntry(request, { client: c
 // app/api/exit-preview/route.ts
 import { handlePreviewExit } from "@webpointcms/client";
 
-export const GET = (request: Request) => handlePreviewExit(request);  // ?return=/some/page
+export const GET = (request: Request) => handlePreviewExit(request); // ?return=/some/page
 ```
 
 ```tsx
@@ -99,6 +99,7 @@ Where you have the `Request` (Astro, Remix, SvelteKit, route handlers), it's
 one call: `cms.withPreviewSession(await getPreviewSession(request, { secret }))`.
 
 **What the package takes care of:**
+
 - It exchanges the single-use token with your read key, so only your project's drafts can open on your site.
 - It keeps the session in an **httpOnly, signed** cookie that page scripts can't read and nobody can forge.
 - It redirects only to the page the CMS names, never to an address taken from the URL.
@@ -106,6 +107,7 @@ one call: `cms.withPreviewSession(await getPreviewSession(request, { secret }))`
 - It gives clear messages for used, expired or wrong-project links.
 
 **Your part:**
+
 - Show a "Previewing drafts · Exit" bar while `client.isPreview` is true, linking to `/api/exit-preview`. Hide it when the page is inside the builder's live pane (`window.top !== window`), which has its own frame.
 - When a read throws `error.isPreviewExpired`, the two hours are over: send the editor to the exit route.
 - Optionally pass `allowedHosts: ["preview.example.com"]` to both routes, so preview only works on that host.
@@ -122,23 +124,27 @@ render packages' `useLivePreview`. The draft for it comes from
 
 Section buttons and links store one of these:
 
-| Stored value | Becomes |
-|---|---|
-| `page:<id>` / `page:<id>#faq` | that page's path / path + `#faq` |
-| `#faq` | `#faq` |
-| `/some/path` | `/some/path` |
-| `https://…`, `mailto:…`, `tel:…` | unchanged |
-| anything else (`javascript:`, `//other.site`, junk) | `null`: render no link |
+| Stored value                                        | Becomes                          |
+| --------------------------------------------------- | -------------------------------- |
+| `page:<id>` / `page:<id>#faq`                       | that page's path / path + `#faq` |
+| `#faq`                                              | `#faq`                           |
+| `/some/path`                                        | `/some/path`                     |
+| `https://…`, `mailto:…`, `tel:…`                    | unchanged                        |
+| anything else (`javascript:`, `//other.site`, junk) | `null`: render no link           |
 
 ```tsx
 import { createLinkResolver, isExternalHref } from "@webpointcms/client";
 
-const links = await createLinkResolver(client);   // loads your pages once
+const links = await createLinkResolver(client); // loads your pages once
 
 function Button({ data }) {
-  const href = links.href(data.to);                // or links.href(data), any { to }
-  if (!href) return <span>{data.label}</span>;     // unpublished page or bad link
-  return <a href={href} {...(isExternalHref(href) && { target: "_blank", rel: "noopener" })}>{data.label}</a>;
+	const href = links.href(data.to); // or links.href(data), any { to }
+	if (!href) return <span>{data.label}</span>; // unpublished page or bad link
+	return (
+		<a href={href} {...(isExternalHref(href) && { target: "_blank", rel: "noopener" })}>
+			{data.label}
+		</a>
+	);
 }
 ```
 
@@ -160,10 +166,10 @@ import { revalidateTag } from "next/cache";
 import { handleWebhook } from "@webpointcms/client";
 
 export const POST = (request: Request) =>
-  handleWebhook(request, {
-    secret: process.env.WPCMS_WEBHOOK_SECRET!,
-    onEvent: () => revalidateTag("webpointcms", "max"),   // every read tagged in lib/cms.ts
-  });
+	handleWebhook(request, {
+		secret: process.env.WPCMS_WEBHOOK_SECRET!,
+		onEvent: () => revalidateTag("webpointcms", "max"), // every read tagged in lib/cms.ts
+	});
 ```
 
 It checks the `X-Webhook-Signature-256` signature and its age (5 minutes), and
@@ -189,25 +195,29 @@ section component gets its own fields typed. Download again when schemas change.
 
 ## 5. Fetching
 
-| Call | Endpoint | Returns |
-|---|---|---|
-| `getByType(schema, params)` | `GET /content/{schema}` | `{ payload, pagination, schema }` |
-| `getBySlug(schema, slug, params)` | `GET /content/{schema}/{slug}` | `{ payload, schema }` |
-| `getByID(schema, id, params)` | `GET /content/{schema}/id/{id}` | `{ payload, schema }` |
-| `getAllByType` / `getFirst` / `getByIDs` | the list, paged for you | `payload` items |
-| `graphql(query, variables)` | `POST /content/graphql` | `data` |
+| Call                                     | Endpoint                        | Returns                           |
+| ---------------------------------------- | ------------------------------- | --------------------------------- |
+| `getByType(schema, params)`              | `GET /content/{schema}`         | `{ payload, pagination, schema }` |
+| `getBySlug(schema, slug, params)`        | `GET /content/{schema}/{slug}`  | `{ payload, schema }`             |
+| `getByID(schema, id, params)`            | `GET /content/{schema}/id/{id}` | `{ payload, schema }`             |
+| `getAllByType` / `getFirst` / `getByIDs` | the list, paged for you         | `payload` items                   |
+| `graphql(query, variables)`              | `POST /content/graphql`         | `data`                            |
 
 ```ts
 import { filter, getIncluded } from "@webpointcms/client";
 
 const res = await cms.getByType("article", {
-  locale: "en", limit: 20, sort: "-published_at", include: ["author"],
-  filter: [filter.has("tags", "news")],
+	locale: "en",
+	limit: 20,
+	sort: "-published_at",
+	include: ["author"],
+	filter: [filter.has("tags", "news")],
 });
 getIncluded(res.payload[0], "author");
 ```
 
 Also covered, each mapping to one documented endpoint:
+
 - **site users:** `cms.auth.*`, `withUserToken`
 - **per-user lists:** `cms.list(key)`
 - **public forms:** `cms.forms`
@@ -219,26 +229,32 @@ Also covered, each mapping to one documented endpoint:
 
 `createClient` options:
 
-| Option | What it does |
-|---|---|
-| `endpoint`, `apiKey` | Which CMS, and which project and environment |
-| `userToken` | A signed-in site user's token |
-| `timeout` | Default 10 s |
-| `retries` | Retries for GETs on network errors, 429 and 5xx (default 2) |
-| `etagCache` | Remembers responses, so unchanged content comes back as a cheap 304 |
-| `fetch`, `headers`, `fetchOptions` | Your own `fetch`, extra headers and default `fetch` options |
+| Option                             | What it does                                                        |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `endpoint`, `apiKey`               | Which CMS, and which project and environment                        |
+| `userToken`                        | A signed-in site user's token                                       |
+| `timeout`                          | Default 10 s                                                        |
+| `retries`                          | Retries for GETs on network errors, 429 and 5xx (default 2)         |
+| `etagCache`                        | Remembers responses, so unchanged content comes back as a cheap 304 |
+| `fetch`, `headers`, `fetchOptions` | Your own `fetch`, extra headers and default `fetch` options         |
 
 Failures throw `WebpointError`:
+
 - `status` (0 when there was no answer), `message`, `body` (the API's JSON), `code`
 - checks: `isNotFound`, `isUnauthorized`, `isPreviewExpired`, `isRateLimited`, `isRetryable`, …
+
+## Examples
+
+[`examples/nextjs`](examples/nextjs) is a complete Next.js site: page-builder sections with
+their own design, `page:<id>` links, a blog with relations, "Preview site", the builder's
+live pane and the publish webhook. It's the site this package was tested with in a browser.
 
 ## Development
 
 ```bash
 npm install
-npm test           # unit tests (vitest)
-npm run typecheck
-npm run build      # dist/
+npm test           # what CI runs: Biome, type check, unit tests with coverage, build
+npm run dev        # rebuild on change
 ```
 
 ```
@@ -253,7 +269,13 @@ src/
   filter.ts     filter clause builders
   helpers.ts    included relations, preview token, media
   types.ts      API request and response types
+test/           one file per module (mocked fetch, the API's real shapes)
+examples/       working sites
 ```
+
+The package ships ESM and CommonJS builds with types and source maps. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for conventions and releasing, and
+[CHANGELOG.md](CHANGELOG.md) for changes.
 
 ### How it was tested
 

@@ -44,7 +44,11 @@ export function getIncludedList<T = AnyData>(item: WithIncluded, field: string):
  * inside slices: include the slice-zone field, then look each linked ID up
  * while rendering the section.
  */
-export function findIncluded<T = AnyData>(item: WithIncluded, id: string | null | undefined, field?: string): ContentItem<T> | null {
+export function findIncluded<T = AnyData>(
+	item: WithIncluded,
+	id: string | null | undefined,
+	field?: string,
+): ContentItem<T> | null {
 	if (!id) return null;
 	const fields = field ? [field] : Object.keys(item.included ?? {});
 	for (const name of fields) {
@@ -56,5 +60,10 @@ export function findIncluded<T = AnyData>(item: WithIncluded, id: string | null 
 
 /** True when an Image or File field holds a URL. Signed URLs expire (default 1h): don't store them. */
 export function isFilledMedia(value: unknown): value is { url: string; [key: string]: unknown } {
-	return typeof value === "object" && value !== null && typeof (value as { url?: unknown }).url === "string" && !!(value as { url: string }).url;
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		typeof (value as { url?: unknown }).url === "string" &&
+		!!(value as { url: string }).url
+	);
 }

@@ -3,11 +3,7 @@ import type { RequestOptions } from "./types.js";
 
 type MaybePromise<T> = T | Promise<T>;
 
-export type UserTokenSource =
-	| string
-	| null
-	| undefined
-	| (() => MaybePromise<string | null | undefined>);
+export type UserTokenSource = string | null | undefined | (() => MaybePromise<string | null | undefined>);
 
 export interface HttpConfig {
 	endpoint: string;

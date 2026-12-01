@@ -1,2 +1,11 @@
 node_modules
 dist
+coverage
+*.tsbuildinfo
+.DS_Store
+
+# examples
+examples/*/.next
+examples/*/next-env.d.ts
+examples/*/.env*.local
+examples/*/package-lock.json

@@ -1,6 +1,7 @@
 import type { WebpointClient } from "./client.js";
 import { equalBytes, fromBase64Url, hmacSha256, toBase64Url } from "./crypto.js";
 import { isWebpointError } from "./errors.js";
+import type { PreviewExchangeResponse } from "./types.js";
 
 /*
  * Site-wide draft preview ("Preview site" in the editor):
@@ -123,7 +124,10 @@ const cookieHeaderOf = (source: CookieSource) =>
 			: source.headers.get("cookie");
 
 /** The preview state of a request (or its `Cookie` header), whether active or ended; null when not previewing. */
-export async function readPreviewState(source: CookieSource, options: PreviewCookieOptions): Promise<PreviewState | null> {
+export async function readPreviewState(
+	source: CookieSource,
+	options: PreviewCookieOptions,
+): Promise<PreviewState | null> {
 	return openPreviewCookie(readCookie(cookieHeaderOf(source), options.cookieName ?? PREVIEW_COOKIE), options.secret);
 }
 
@@ -149,7 +153,8 @@ function cookieAttributes(request: Request, sameSite: "lax" | "none", maxAge: nu
 
 /** A path on this site: "/x", never "//host" or "/\host", which browsers read as another site. */
 export function safeRedirectPath(path: unknown, fallback = "/"): string {
-	if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || /[\\\r\n\t]/.test(path)) return fallback;
+	if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || /[\\\r\n\t]/.test(path))
+		return fallback;
 	return path;
 }
 
@@ -193,7 +198,7 @@ export async function handlePreviewEntry(request: Request, options: PreviewEntry
 	const token = new URL(request.url).searchParams.get("token")?.trim();
 	if (!token) return reply(400, "This preview link has no token.");
 
-	let exchange;
+	let exchange: PreviewExchangeResponse;
 	try {
 		exchange = await options.client.exchangePreviewToken(token);
 	} catch (error) {

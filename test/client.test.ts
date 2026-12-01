@@ -46,7 +46,15 @@ const rawItem = (over: Record<string, unknown> = {}) => ({
 
 const listBody = (items: unknown[], pagination: Record<string, unknown> = {}) => ({
 	payload: items,
-	pagination: { page: 1, limit: 20, total: items.length, total_pages: 1, has_next: false, has_previous: false, ...pagination },
+	pagination: {
+		page: 1,
+		limit: 20,
+		total: items.length,
+		total_pages: 1,
+		has_next: false,
+		has_previous: false,
+		...pagination,
+	},
 	schema: { id: "s-1", api_id: "page", name: "Page" },
 });
 
@@ -126,7 +134,9 @@ describe("content", () => {
 
 	it("getFirst throws a 404 WebpointError when nothing matches", async () => {
 		const { fetch } = mockFetch(json(listBody([])));
-		const error = await client(fetch).getFirst("page").catch((e) => e);
+		const error = await client(fetch)
+			.getFirst("page")
+			.catch((e) => e);
 		expect(error).toBeInstanceOf(WebpointError);
 		expect(error.isNotFound).toBe(true);
 	});
@@ -149,9 +159,16 @@ describe("content", () => {
 describe("errors and retries", () => {
 	it("turns error bodies into WebpointError, keeping the raw body", async () => {
 		const { fetch } = mockFetch(json({ message: "sign in required" }, 401));
-		const error = await client(fetch).getByType("lesson").catch((e) => e);
+		const error = await client(fetch)
+			.getByType("lesson")
+			.catch((e) => e);
 		expect(error).toBeInstanceOf(WebpointError);
-		expect(error).toMatchObject({ status: 401, message: "sign in required", method: "GET", body: { message: "sign in required" } });
+		expect(error).toMatchObject({
+			status: 401,
+			message: "sign in required",
+			method: "GET",
+			body: { message: "sign in required" },
+		});
 		expect(error.isUnauthorized).toBe(true);
 		expect(error.isRetryable).toBe(false);
 	});
@@ -169,7 +186,9 @@ describe("errors and retries", () => {
 
 	it("gives up after the retry budget and reports retryAfter", async () => {
 		const { fetch, calls } = mockFetch(json({ message: "slow down" }, 429, { "Retry-After": "0" }));
-		const error = await client(fetch, { retries: 1 }).getByType("page").catch((e) => e);
+		const error = await client(fetch, { retries: 1 })
+			.getByType("page")
+			.catch((e) => e);
 		expect(calls).toHaveLength(2);
 		expect(error).toMatchObject({ status: 429, retryAfter: 0 });
 	});
@@ -182,7 +201,9 @@ describe("errors and retries", () => {
 
 	it("reports network failures as status 0", async () => {
 		const { fetch } = mockFetch(new TypeError("fetch failed"));
-		const error = await client(fetch).getByType("page").catch((e) => e);
+		const error = await client(fetch)
+			.getByType("page")
+			.catch((e) => e);
 		expect(error).toMatchObject({ status: 0, isNetworkError: true, isRetryable: true });
 	});
 
@@ -204,7 +225,9 @@ describe("errors and retries", () => {
 
 	it("surfaces GraphQL errors", async () => {
 		const { fetch, calls } = mockFetch(json({ data: null, errors: [{ message: "not found" }] }));
-		const error = await client(fetch).graphql("{ x }", { a: 1 }).catch((e) => e);
+		const error = await client(fetch)
+			.graphql("{ x }", { a: 1 })
+			.catch((e) => e);
 		expect(error).toBeInstanceOf(WebpointGraphQLError);
 		expect(error.message).toBe("not found");
 		expect(calls[0]!.body).toEqual({ query: "{ x }", variables: { a: 1 } });
@@ -227,7 +250,9 @@ describe("etag cache", () => {
 
 describe("preview", () => {
 	it("sends the API key when the client has one, and works without one", async () => {
-		const { fetch, calls } = mockFetch(json({ payload: rawItem(), schema: { api_id: "page", name: "Page" }, preview: true }));
+		const { fetch, calls } = mockFetch(
+			json({ payload: rawItem(), schema: { api_id: "page", name: "Page" }, preview: true }),
+		);
 		await client(fetch).getPreview("flxp_tok");
 		await createClient({ endpoint: "https://cms.test", fetch, retries: 0 }).getPreview("flxp_tok");
 		expect(calls[0]!.headers.get("X-API-Key")).toBe("flx_key");
@@ -270,7 +295,9 @@ describe("site users", () => {
 
 	it("signup returns whichever body the API sent", async () => {
 		const pending = mockFetch(json({ message: "check your email" }, 202));
-		expect(await client(pending.fetch).auth.signup({ email: "a@b.c", password: "0123456789" })).toEqual({ message: "check your email" });
+		expect(await client(pending.fetch).auth.signup({ email: "a@b.c", password: "0123456789" })).toEqual({
+			message: "check your email",
+		});
 		const direct = mockFetch(json(tokens, 201));
 		const result = await client(direct.fetch).auth.signup({ email: "a@b.c", password: "0123456789" });
 		expect("access_token" in result && result.user.verified_at).toBe("2026-01-01T00:00:00Z");
@@ -311,7 +338,10 @@ describe("site users", () => {
 
 	it("uploads an avatar as multipart", async () => {
 		const { fetch, calls } = mockFetch(json(tokens.user));
-		const user = await client(fetch, { userToken: "acc" }).auth.setAvatar(new Blob(["x"], { type: "image/png" }), "me.png");
+		const user = await client(fetch, { userToken: "acc" }).auth.setAvatar(
+			new Blob(["x"], { type: "image/png" }),
+			"me.png",
+		);
 		expect(calls[0]!.init.method).toBe("PUT");
 		expect(calls[0]!.headers.has("Content-Type")).toBe(false);
 		expect((calls[0]!.body as FormData).get("image")).toBeInstanceOf(Blob);
@@ -375,7 +405,11 @@ describe("forms, push, media, writes", () => {
 		const transformed = { url: "https://img", width: 400, height: 300, format: "webp", size: 1000, cache_hit: true };
 		const { fetch, calls } = mockFetch(json({ platform: "ios", enabled: true, signed_in: true }), json(transformed));
 		const cms = client(fetch, { userToken: "acc" });
-		expect(await cms.push.registerDevice({ token: "t".repeat(30), platform: "ios" })).toEqual({ platform: "ios", enabled: true, signed_in: true });
+		expect(await cms.push.registerDevice({ token: "t".repeat(30), platform: "ios" })).toEqual({
+			platform: "ios",
+			enabled: true,
+			signed_in: true,
+		});
 		expect(await cms.media.transform("m1", { w: 400, format: "webp", fit: "cover" })).toEqual(transformed);
 		expect(calls[1]!.url.search).toBe("?w=400&format=webp&fit=cover");
 	});
@@ -413,7 +447,10 @@ describe("helpers", () => {
 			json({
 				payload: rawItem({
 					included: {
-						tags: [{ id: "t1", data: { label: "Go" } }, { id: "t2", data: { label: "CMS" } }],
+						tags: [
+							{ id: "t1", data: { label: "Go" } },
+							{ id: "t2", data: { label: "CMS" } },
+						],
 						sections: [{ id: "linked", data: { title: "Linked" } }],
 					},
 				}),

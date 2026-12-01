@@ -1,0 +1,23 @@
+{
+	"name": "webpointcms-example-nextjs",
+	"private": true,
+	"scripts": {
+		"dev": "next dev -p 3200",
+		"build": "next build",
+		"start": "next start -p 3200"
+	},
+	"dependencies": {
+		"@webpointcms/client": "file:../..",
+		"@webpointcms/core": "file:../../../wp-cms/packages/core",
+		"@webpointcms/react": "file:../../../wp-cms/packages/react",
+		"next": "16.4.6",
+		"react": "^19.3.0",
+		"react-dom": "^19.3.0"
+	},
+	"devDependencies": {
+		"@types/node": "^24",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"typescript": "~6.0.0"
+	}
+}

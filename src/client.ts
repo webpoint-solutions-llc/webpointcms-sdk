@@ -53,7 +53,8 @@ function contentQuery(params: ListParams = {}, withLocale: boolean): URLSearchPa
 
 function numbers(values: Record<string, number | string | undefined>): URLSearchParams {
 	const q = new URLSearchParams();
-	for (const [name, value] of Object.entries(values)) if (value !== undefined && value !== "") q.set(name, String(value));
+	for (const [name, value] of Object.entries(values))
+		if (value !== undefined && value !== "") q.set(name, String(value));
 	return q;
 }
 
@@ -81,14 +82,24 @@ function buildClient<S extends SchemaMap>(config: ClientConfig, etags: EtagStore
 	const call = async <T>(
 		method: Method,
 		path: string,
-		extra: { query?: URLSearchParams; body?: unknown; options?: RequestOptions; apiKey?: boolean | "optional"; user?: boolean; requireUser?: boolean } = {},
+		extra: {
+			query?: URLSearchParams;
+			body?: unknown;
+			options?: RequestOptions;
+			apiKey?: boolean | "optional";
+			user?: boolean;
+			requireUser?: boolean;
+		} = {},
 	) => (await http.request<T>({ method, path, ...extra })).body;
 
 	// ── Content ──────────────────────────────────────────────────────────────
 
 	/** `GET /content/{schema}`: one page of published entries. */
 	function getByType<K extends Key<S>>(schema: K, params: ListParams = {}) {
-		return call<ContentListResponse<S[K]>>("GET", `content/${seg(schema)}`, { query: contentQuery(params, true), options: params });
+		return call<ContentListResponse<S[K]>>("GET", `content/${seg(schema)}`, {
+			query: contentQuery(params, true),
+			options: params,
+		});
 	}
 
 	/** `GET /content/{schema}/{slug}`. Any language version's slug works; `locale` picks the version returned. */
@@ -122,7 +133,10 @@ function buildClient<S extends SchemaMap>(config: ClientConfig, etags: EtagStore
 	}
 
 	/** The first item a list query matches. Throws a 404 WebpointError when nothing does. */
-	async function getFirst<K extends Key<S>>(schema: K, params: Omit<ListParams, "page" | "limit"> = {}): Promise<ContentItem<S[K]>> {
+	async function getFirst<K extends Key<S>>(
+		schema: K,
+		params: Omit<ListParams, "page" | "limit"> = {},
+	): Promise<ContentItem<S[K]>> {
 		const res = await getByType(schema, { ...params, page: 1, limit: 1 });
 		const first = res?.payload?.[0];
 		if (!first)
@@ -154,7 +168,11 @@ function buildClient<S extends SchemaMap>(config: ClientConfig, etags: EtagStore
 	}
 
 	/** `POST /content/graphql`. Returns `data`; throws WebpointGraphQLError when `errors` come back. */
-	async function graphql<T = Record<string, any>>(query: string, variables?: Record<string, unknown>, options?: RequestOptions): Promise<T> {
+	async function graphql<T = Record<string, any>>(
+		query: string,
+		variables?: Record<string, unknown>,
+		options?: RequestOptions,
+	): Promise<T> {
 		const body = await call<{ data?: T; errors?: WebpointGraphQLError["errors"] }>("POST", "content/graphql", {
 			body: { query, variables },
 			options,
@@ -241,7 +259,13 @@ function buildClient<S extends SchemaMap>(config: ClientConfig, etags: EtagStore
 		return {
 			/** `GET /app-auth/me/lists/{list}`. `sort`: "recent" (default) or "position". */
 			items: (params: RequestOptions & { sort?: "recent" | "position"; page?: number; limit?: number } = {}) =>
-				mine<MyItemsResponse<TValue>>("GET", "", undefined, params, numbers({ sort: params.sort, page: params.page, limit: params.limit })),
+				mine<MyItemsResponse<TValue>>(
+					"GET",
+					"",
+					undefined,
+					params,
+					numbers({ sort: params.sort, page: params.page, limit: params.limit }),
+				),
 			/** Adds or updates an item. Omitted fields keep their saved value. */
 			save: (key: string, body: { value?: TValue; position?: number } = {}, options?: RequestOptions) =>
 				mine<AppUserListItem<TValue>>("PUT", `/${seg(key)}`, body, options),
@@ -252,10 +276,16 @@ function buildClient<S extends SchemaMap>(config: ClientConfig, etags: EtagStore
 			reorder: (body: { keys: string[] }, options?: RequestOptions) => mine<void>("PUT", "/order", body, options),
 			/** `GET /app-lists/{list}/counts`: how many people have each item. Needs Public counts. Up to 100 keys. */
 			counts: (keys: readonly string[], options?: RequestOptions) =>
-				call<Record<string, number>>("GET", `app-lists/${seg(listKey)}/counts`, { query: numbers({ keys: keys.join(",") }), options }),
+				call<Record<string, number>>("GET", `app-lists/${seg(listKey)}/counts`, {
+					query: numbers({ keys: keys.join(",") }),
+					options,
+				}),
 			/** `GET /app-lists/{list}/top`: the items most people added or changed lately. */
 			top: (params: RequestOptions & { days?: number; limit?: number } = {}) =>
-				call<TopItem[]>("GET", `app-lists/${seg(listKey)}/top`, { query: numbers({ days: params.days, limit: params.limit }), options: params }),
+				call<TopItem[]>("GET", `app-lists/${seg(listKey)}/top`, {
+					query: numbers({ days: params.days, limit: params.limit }),
+					options: params,
+				}),
 		};
 	}
 

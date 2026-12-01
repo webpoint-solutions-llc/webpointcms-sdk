@@ -53,7 +53,10 @@ export function parseLink(value: LinkValue): LinkTarget | null {
  * into its path on your site; a page it doesn't know (unpublished, deleted)
  * gives null, so you render plain text instead of a broken link.
  */
-export function linkHref(value: LinkValue, options: { pagePath?: (id: string) => string | undefined } = {}): string | null {
+export function linkHref(
+	value: LinkValue,
+	options: { pagePath?: (id: string) => string | undefined } = {},
+): string | null {
 	const target = parseLink(value);
 	if (!target) return null;
 	switch (target.kind) {
@@ -117,7 +120,8 @@ export async function createLinkResolver(
 	const pages = await client.getAllByType(schema, params);
 	const paths = new Map(pages.map((page) => [page.id.toLowerCase(), path(page)]));
 	// Every language version of a page shares an entry_id; a link may point at any of them.
-	for (const page of pages) if (page.entry_id && !paths.has(page.entry_id.toLowerCase())) paths.set(page.entry_id.toLowerCase(), path(page));
+	for (const page of pages)
+		if (page.entry_id && !paths.has(page.entry_id.toLowerCase())) paths.set(page.entry_id.toLowerCase(), path(page));
 	const pathOf = (id: string) => paths.get(id.toLowerCase());
 	return { pathOf, href: (value) => linkHref(value, { pagePath: pathOf }) };
 }

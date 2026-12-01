@@ -79,7 +79,9 @@ describe("handlePreviewEntry", () => {
 		expect(setCookie).toContain("Path=/");
 
 		// The next request carries the cookie: the session comes back out.
-		const next = new Request("https://preview.site.test/about", { headers: { cookie: `other=1; ${cookieOf(response)}` } });
+		const next = new Request("https://preview.site.test/about", {
+			headers: { cookie: `other=1; ${cookieOf(response)}` },
+		});
 		expect(await getPreviewSession(next, { secret })).toBe("flxs_sess");
 	});
 
@@ -95,9 +97,16 @@ describe("handlePreviewEntry", () => {
 
 	it("omits Secure on plain http (local development) and allows SameSite=None", async () => {
 		const client = exchanging({ session: "flxs_s", path: "/", expires_at: inTwoHours() });
-		const local = await handlePreviewEntry(new Request("http://localhost:3000/api/preview?token=t"), { client, secret });
+		const local = await handlePreviewEntry(new Request("http://localhost:3000/api/preview?token=t"), {
+			client,
+			secret,
+		});
 		expect(local.headers.get("Set-Cookie")).not.toContain("Secure");
-		const framed = await handlePreviewEntry(new Request("https://site.test/api/preview?token=t"), { client, secret, sameSite: "none" });
+		const framed = await handlePreviewEntry(new Request("https://site.test/api/preview?token=t"), {
+			client,
+			secret,
+			sameSite: "none",
+		});
 		expect(framed.headers.get("Set-Cookie")).toContain("SameSite=None");
 		expect(framed.headers.get("Set-Cookie")).toContain("Secure");
 	});
@@ -124,7 +133,9 @@ describe("handlePreviewEntry", () => {
 
 	it("needs a token and an allowed host", async () => {
 		const client = exchanging({ session: "flxs_s", path: "/", expires_at: inTwoHours() });
-		expect((await handlePreviewEntry(new Request("https://site.test/api/preview"), { client, secret })).status).toBe(400);
+		expect((await handlePreviewEntry(new Request("https://site.test/api/preview"), { client, secret })).status).toBe(
+			400,
+		);
 		const wrongHost = await handlePreviewEntry(new Request("https://www.site.test/api/preview?token=t"), {
 			client,
 			secret,
@@ -136,8 +147,15 @@ describe("handlePreviewEntry", () => {
 
 	it("works end to end with the real client", async () => {
 		const fetch = vi.fn(async () => json({ session: "flxs_real", path: "/blog", expires_at: inTwoHours() }));
-		const cms = createClient({ endpoint: "https://cms.test", apiKey: "flx_key", fetch: fetch as unknown as typeof globalThis.fetch });
-		const response = await handlePreviewEntry(new Request("https://site.test/api/preview?token=flxs_tok"), { client: cms, secret });
+		const cms = createClient({
+			endpoint: "https://cms.test",
+			apiKey: "flx_key",
+			fetch: fetch as unknown as typeof globalThis.fetch,
+		});
+		const response = await handlePreviewEntry(new Request("https://site.test/api/preview?token=flxs_tok"), {
+			client: cms,
+			secret,
+		});
 		const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
 		expect(String(url)).toBe("https://cms.test/api/v1/preview/exchange");
 		expect(new Headers(init.headers).get("X-API-Key")).toBe("flx_key");
@@ -151,7 +169,9 @@ describe("handlePreviewExit", () => {
 		const response = handlePreviewExit(new Request("https://site.test/api/exit-preview?return=/about"));
 		expect(response.headers.get("Location")).toBe("/about");
 		expect(response.headers.get("Set-Cookie")).toMatch(/^wpcms_preview=; .*Max-Age=0/);
-		expect(handlePreviewExit(new Request("https://site.test/api/exit-preview?return=//evil.test")).headers.get("Location")).toBe("/");
+		expect(
+			handlePreviewExit(new Request("https://site.test/api/exit-preview?return=//evil.test")).headers.get("Location"),
+		).toBe("/");
 	});
 });
 
@@ -175,7 +195,11 @@ describe("reading the session", () => {
 });
 
 describe("preview client", () => {
-	const listBody = { payload: [], pagination: { page: 1, limit: 20, total: 0, total_pages: 0, has_next: false, has_previous: false }, schema: { api_id: "page", name: "Page" } };
+	const listBody = {
+		payload: [],
+		pagination: { page: 1, limit: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+		schema: { api_id: "page", name: "Page" },
+	};
 
 	it("sends X-Preview-Session on content reads only, uncached", async () => {
 		const calls: [URL, RequestInit][] = [];
@@ -183,7 +207,13 @@ describe("preview client", () => {
 			calls.push([url, init]);
 			return json(listBody, 200);
 		}) as unknown as typeof globalThis.fetch;
-		const base = createClient({ endpoint: "https://cms.test", apiKey: "k", fetch, etagCache: true, fetchOptions: { next: { revalidate: 60 } } });
+		const base = createClient({
+			endpoint: "https://cms.test",
+			apiKey: "k",
+			fetch,
+			etagCache: true,
+			fetchOptions: { next: { revalidate: 60 } },
+		});
 		expect(base.withPreviewSession(null)).toBe(base);
 		expect(base.isPreview).toBe(false);
 

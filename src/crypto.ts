@@ -9,7 +9,9 @@ function subtle(): SubtleCrypto {
 }
 
 export async function hmacSha256(secret: string, message: string): Promise<Uint8Array> {
-	const key = await subtle().importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+	const key = await subtle().importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
+		"sign",
+	]);
 	return new Uint8Array(await subtle().sign("HMAC", key, encoder.encode(message)));
 }
 
