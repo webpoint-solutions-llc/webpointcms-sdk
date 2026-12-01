@@ -1,0 +1,46 @@
+{
+  "name": "@webpointcms/client",
+  "version": "0.2.0",
+  "description": "Connect any website to WebpointCMS: site-wide draft preview, page links, publish webhooks and typed content fetching",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/webpoint-solutions-llc/webpointcms-sdk.git"
+  },
+  "homepage": "https://github.com/webpoint-solutions-llc/webpointcms-sdk#readme",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "webpointcms",
+    "headless-cms",
+    "cms",
+    "client",
+    "sdk"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~6.0.0",
+    "vitest": "^5.0.2"
+  }
+}
